@@ -72,6 +72,20 @@ function vacuumDatabase() {
   db.exec('VACUUM');
 }
 
+// ----- Analytics / Stats -----
+const statsStmts = {
+  totalSubscriptions: db.prepare('SELECT COUNT(*) AS count FROM subscriptions'),
+  totalUniqueFeeds: db.prepare('SELECT COUNT(DISTINCT feed_url) AS count FROM subscriptions'),
+  totalSentItems: db.prepare('SELECT COUNT(*) AS count FROM sent_items'),
+};
+
+function getStats() {
+  const subs = statsStmts.totalSubscriptions.get().count;
+  const feeds = statsStmts.totalUniqueFeeds.get().count;
+  const sent = statsStmts.totalSentItems.get().count;
+  return { totalSubscriptions: subs, totalUniqueFeeds: feeds, totalSentItems: sent };
+}
+
 module.exports = {
   addSubscription,
   removeSubscription,
@@ -81,4 +95,5 @@ module.exports = {
   markItemSent,
   pruneOldSentItems,
   vacuumDatabase,
+  getStats,
 };

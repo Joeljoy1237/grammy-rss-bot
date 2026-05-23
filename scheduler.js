@@ -1,6 +1,7 @@
 const db = require('./db');
 const { fetchFeed, getItemIdentifier } = require('./parser');
 const { sendDigest, bot } = require('./bot');
+const { setLastCheckTime } = require('./server');
 
 // Check interval from environment (default 10 minutes)
 const CHECK_INTERVAL = (parseInt(process.env.CHECK_INTERVAL_MINUTES) || 10) * 60 * 1000;
@@ -51,6 +52,7 @@ async function checkAllFeeds() {
       console.error(`Unrecoverable error for feed ${feedUrl}:`, err.message);
     }
   }
+  setLastCheckTime(new Date());
   console.log('Feed check complete.');
 }
 
